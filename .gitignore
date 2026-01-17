@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.env
+venv/
+
+# JavaScript
+node_modules/
+npm-debug.log
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Java
+*.class
+*.jar
+target/
+.idea/
+
+# General
+.DS_Store
+*.log
+.env.local
