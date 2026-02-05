@@ -9,7 +9,7 @@ app = Flask(__name__)
 
 
 def divide(a, b):
-    """Divide two numbers. BUG: No zero check!"""
+    """Divide two numbers. Caller must ensure b is not zero."""
     return a / b
 
 
@@ -34,12 +34,18 @@ def calculate():
     Expected JSON body:
     {
         "numerator": 10,
-        "denominator": 0  # This will cause a ZeroDivisionError!
+        "denominator": 0
     }
     """
     data = request.get_json()
+    if data is None:
+        return jsonify({"error": "Invalid JSON"}), 400
+
     numerator = data.get('numerator', 10)
     denominator = data.get('denominator', 0)
+    
+    if denominator == 0:
+        return jsonify({"error": "Cannot divide by zero"}), 400
     
     result = divide(numerator, denominator)
     return jsonify({"result": result})
@@ -52,11 +58,17 @@ def average():
     
     Expected JSON body:
     {
-        "numbers": []  # Empty list will cause division by zero!
+        "numbers": []
     }
     """
     data = request.get_json()
+    if data is None:
+        return jsonify({"error": "Invalid JSON"}), 400
+
     numbers = data.get('numbers', [])
+    
+    if not numbers:
+        return jsonify({"error": "Cannot calculate average of empty list"}), 400
     
     avg = calculate_average(numbers)
     return jsonify({"average": avg})
