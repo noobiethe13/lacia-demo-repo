@@ -50,6 +50,9 @@ app.get('/api/users/:id', (req, res) => {
     
     // BUG: getUserFromDatabase can return null, but we don't check!
     const user = getUserFromDatabase(userId);
+    if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+    }
     const processed = processUser(user);
     
     res.json(processed);
@@ -60,6 +63,10 @@ app.post('/api/users', (req, res) => {
     const userData = req.body;
     
     // BUG: req.body might not have expected properties
+    if (!userData || !userData.email || !userData.name) {
+        return res.status(400).json({ error: 'Missing required user properties' });
+    }
+    
     const processed = processUser(userData);
     
     res.json({
