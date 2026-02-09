@@ -57,7 +57,16 @@ func handleProfile(w http.ResponseWriter, r *http.Request) {
 	
 	profile := getProfileFromCache(userID)
 	
-	// BUG: profile might be nil, but we access profile.User anyway!
+	if profile == nil {
+		http.Error(w, "Profile not found", http.StatusNotFound)
+		return
+	}
+
+	if profile.User == nil {
+		http.Error(w, "User not found", http.StatusNotFound)
+		return
+	}
+	
 	response := map[string]interface{}{
 		"id":     profile.User.ID,
 		"email":  profile.User.Email,
