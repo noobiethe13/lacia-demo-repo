@@ -13,9 +13,12 @@ app.use(express.json());
  * BUG: No null check for user object!
  */
 function processUser(user) {
-    // This will throw TypeError if user is undefined
-    const email = user.email;
-    const name = user.name;
+    if (!user) {
+        return null;
+    }
+    
+    const email = user.email || '';
+    const name = user.name || '';
     
     return {
         email: email.toLowerCase(),
@@ -50,6 +53,11 @@ app.get('/api/users/:id', (req, res) => {
     
     // BUG: getUserFromDatabase can return null, but we don't check!
     const user = getUserFromDatabase(userId);
+    
+    if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+    }
+
     const processed = processUser(user);
     
     res.json(processed);
@@ -60,6 +68,10 @@ app.post('/api/users', (req, res) => {
     const userData = req.body;
     
     // BUG: req.body might not have expected properties
+    if (!userData || !userData.email || !userData.name) {
+        return res.status(400).json({ error: 'Missing email or name' });
+    }
+    
     const processed = processUser(userData);
     
     res.json({
